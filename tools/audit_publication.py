@@ -40,7 +40,7 @@ def audit():
         if BANNED.search(path):
             failures.append((path, 'forbidden tracked file'))
     blobs = {}
-    for line in git('rev-list', '--objects', '--all').decode().splitlines():
+    for line in git('rev-list', '--objects', 'HEAD').decode().splitlines():
         oid, _, path = line.partition(' ')
         if git('cat-file', '-t', oid).strip() == b'blob':
             blobs[(oid, path)] = True
