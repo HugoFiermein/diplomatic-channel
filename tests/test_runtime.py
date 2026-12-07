@@ -5,6 +5,7 @@ from pathlib import Path
 from diplomatic_channel.adapter import LogTail, Profile, detect_profile
 from diplomatic_channel.core import Engine, Rejected
 from diplomatic_channel.runtime import Runtime
+from diplomatic_channel.offline import OfflineProvider
 from diplomatic_channel.settings import Settings
 
 
@@ -45,7 +46,8 @@ class RuntimeTests(unittest.TestCase):
     def test_fixture_flow_from_export_to_verified_receipt(self):
         self.open()
         room = self.e.private('BBB')
-        d = self.e.propose(room, dict(kind='direct_delivery', donor='AAA', recipient='BBB', equipment='infantry_equipment', quantity=100), 'BBB')
+        self.e.turn(room, 'BBB', 'Send 100 infantry_equipment', self.runtime.facts(['AAA', 'BBB']), OfflineProvider())
+        d = self.e.deals(room)[0]
         self.e.assent(d['id'], 'AAA')
         self.runtime.execute(d['id'])
         self.assertEqual(len(self.bridge.sent), 1)
@@ -72,6 +74,13 @@ class RuntimeTests(unittest.TestCase):
         self.feed('[00:00][no_game_date]: Resetting game')
         self.assertFalse(self.runtime.ready)
         self.assertEqual(self.runtime.nations, {})
+
+    def test_readiness_fails_closed_when_profile_is_not_writable(self):
+        self.open()
+        self.runtime.settings.values['profile'] = 'global-mod-template'
+        facts = self.runtime.facts(['AAA', 'BBB'])
+        self.assertFalse(self.runtime.profile.writable)
+        self.assertEqual(facts['allowed_equipment'], [])
 
     def test_facts_only_include_room_members_and_allowed_fields(self):
         self.open()

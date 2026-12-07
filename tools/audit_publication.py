@@ -51,6 +51,8 @@ def audit():
         if BANNED.search(path):
             failures.append((path, 'forbidden historical file'))
         failures.extend(findings(path, git('cat-file', 'blob', oid)))
+    for commit in git('rev-list', 'HEAD').decode().splitlines():
+        failures.extend(findings('[commit ' + commit[:10] + ']', git('cat-file', 'commit', commit)))
     # Scan the staged patch as well; suppress output that might contain a credential.
     staged = git('diff', '--cached', '--no-ext-diff', '--no-color')
     failures.extend(findings('[staged diff]', staged))

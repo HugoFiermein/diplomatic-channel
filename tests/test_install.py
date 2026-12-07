@@ -46,6 +46,15 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(self.playset_rows(), self.before)
         self.assertFalse((self.user / 'mod/diplomatic_channel.mod').exists())
 
+    def test_uninstall_does_not_modify_an_existing_playset(self):
+        manifest = install(self.user, self.local, check_processes=False)
+        with closing(sqlite3.connect(self.user / 'launcher-v2.sqlite')) as db, db:
+            db.execute('INSERT INTO playsets_mods VALUES(?,?,1,0)', ('existing', manifest['mod_id']))
+        with self.assertRaises(Rejected):
+            uninstall(self.user, self.local, check_processes=False)
+        self.assertEqual(self.playset_rows(), self.before)
+        self.assertTrue((self.user / 'mod/diplomatic_channel/descriptor.mod').exists())
+
     def test_refuses_unowned_destination(self):
         target = self.user / 'mod/diplomatic_channel'
         target.mkdir(parents=True)
