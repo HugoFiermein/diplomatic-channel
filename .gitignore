@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.dpapi
+config.json
+settings.json
+local/
+runtime/
+logs/
+*.log
+*.sqlite
+*.sqlite-*
+*.db
+*.hoi4
+save games/
+*.zip
+dist/
+build/
