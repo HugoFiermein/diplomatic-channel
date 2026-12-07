@@ -12,6 +12,9 @@ class Bridge:
     def __init__(self):
         self.sent = []
 
+    def preflight(self):
+        pass
+
     def execute(self, script):
         self.sent.append(script)
 

@@ -44,6 +44,7 @@ class Engine:
         CREATE TABLE IF NOT EXISTS events(id TEXT, campaign TEXT, sender TEXT, kind TEXT, day INTEGER, shown INTEGER,
           PRIMARY KEY(id,campaign));
         CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
+        CREATE TABLE IF NOT EXISTS inbox(id TEXT PRIMARY KEY, campaign TEXT, sender TEXT, room TEXT, text TEXT, unread INTEGER);
         ''')
         self.campaign = None
         self.player = None
@@ -58,7 +59,7 @@ class Engine:
         self.db.close()
 
     def bind(self, campaign, player, day, session):
-        if not re.fullmatch(r'\d{6}-\d{6}', campaign):
+        if not isinstance(campaign, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', campaign):
             raise Rejected('no_campaign_id')
         identifier(player)
         changed = (campaign, player, session) != (self.campaign, self.player, self.session) or day < self.day
@@ -134,8 +135,10 @@ class Engine:
         r = self._room(room)
         if speaker not in r['members'] or speaker == self.player:
             raise Rejected('no_country')
+        visible_deals = [{k: d[k] for k in ('id', 'kind', 'donor', 'recipient', 'equipment', 'quantity', 'status', 'accepted')}
+                         for d in self.deals(room) if d['status'] == 'proposed']
         return dict(speaker=speaker, player=self.player, members=r['members'], history=self.history(room),
-                    deals=self.deals(room))
+                    deals=visible_deals)
 
     def propose(self, room, value, speaker):
         a = action(value)
@@ -190,9 +193,22 @@ class Engine:
             raise Rejected('need_assent')
         # Commit before touching the game: crashes must never cause automatic retry.
         d['status'] = 'submitted'
+        d['submitted_at'] = time.time()
         with self.db:
             self._save(d)
         return d
+
+    def expire_receipts(self, now=None):
+        now = time.time() if now is None else now
+        changed = False
+        with self.db:
+            for row in self.db.execute('SELECT body FROM deals WHERE campaign=?', (self.campaign,)):
+                d = json.loads(row['body'])
+                if d['status'] == 'submitted' and now - d.get('submitted_at', now) >= 15:
+                    d['status'] = 'uncertain'
+                    self._save(d)
+                    changed = True
+        return changed
 
     def receipt(self, fields):
         d = self.deal(fields['id'])
@@ -226,6 +242,20 @@ class Engine:
             self.db.execute('INSERT INTO events VALUES(?,?,?,?,?,?)', (event_id, self.campaign, sender, kind, day, int(show)))
         return show
 
+    def add_letter(self, sender, text):
+        room = self.private(sender)
+        self.message(room, sender, text)
+        with self.db:
+            self.db.execute('INSERT INTO inbox VALUES(?,?,?,?,?,1)',
+                            (uuid.uuid4().hex, self.campaign, sender, room, text))
+
+    def inbox(self):
+        return [dict(r) for r in self.db.execute('SELECT * FROM inbox WHERE campaign=? ORDER BY rowid DESC LIMIT 20', (self.campaign,))]
+
+    def read_letter(self, letter_id):
+        with self.db:
+            self.db.execute('UPDATE inbox SET unread=0 WHERE id=? AND campaign=?', (letter_id, self.campaign))
+
     def prepare_turn(self, room, speaker, text, facts):
         request = self.context(room, speaker)
         self.message(room, self.player, text)
@@ -243,7 +273,21 @@ class Engine:
         if not isinstance(reply['accept'], list) or len(reply['accept']) > 8:
             raise Rejected('bad_accept')
         if reply['proposal'] is not None:
-            action(reply['proposal'])
+            proposed = action(reply['proposal'])
+            members = self._room(room)['members']
+            if speaker not in (proposed['donor'], proposed['recipient']) or not all(
+                    c in members for c in (proposed['donor'], proposed['recipient'])):
+                raise Rejected('proposal_parties')
+        for deal_id in reply['accept']:
+            if not isinstance(deal_id, str):
+                raise Rejected('bad_accept')
+            d = self.deal(deal_id)
+            if d['room'] != room:
+                raise Rejected('cross_room')
+            if speaker not in (d['donor'], d['recipient']) or speaker == self.player:
+                raise Rejected('self_assent')
+            if d['status'] != 'proposed' or d['session'] != self.session or self.day-d['day'] > 3:
+                raise Rejected('stale_deal')
         with self.db:
             if reply['proposal'] is not None:
                 self.propose(room, reply['proposal'], speaker)

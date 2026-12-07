@@ -1,0 +1,13 @@
+{
+  "id": "global-mod-template",
+  "game_versions": [],
+  "required_mods": ["mod/REPLACE_WITH_EXACT_REGISTRY_ID.mod"],
+  "capabilities": [],
+  "equipment": [],
+  "available_fields": ["tag", "name"],
+  "stock_query": null,
+  "stock_trigger": null,
+  "transfer_effect": null,
+  "verified_in_game": false,
+  "notes": "Template only. Register a reviewed adapter and exact version/mod fingerprint before enabling effects; JSON alone cannot authorize execution. Never assume vanilla equipment IDs for a global mod."
+}

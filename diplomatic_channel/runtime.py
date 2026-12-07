@@ -27,6 +27,7 @@ class Runtime:
         self.pending_nations = {}
         self.snapshot = None
         self.pending_snapshot = None
+        self.letters = []
         if self.engine.campaign:
             self.engine.bind(self.engine.campaign, self.engine.player, self.engine.day, self.session)
 
@@ -51,7 +52,7 @@ class Runtime:
                 self.pending_nations = {}
             elif kind == 'NATION' and self.pending_snapshot:
                 if re.fullmatch(r'[A-Z][A-Z0-9]{2}', f['tag']):
-                    self.pending_nations[f['tag']] = {k: v for k, v in f.items() if k in ('tag', 'name', 'leader', 'stability', 'war')}
+                    self.pending_nations[f['tag']] = {k: v for k, v in f.items() if k in ('tag', 'name', 'leader', 'stability', 'war', 'war_with_player', 'faction_with_player', 'neighbor')}
             elif kind == 'END' and self.pending_snapshot and all(f.get(k) == self.pending_snapshot[k] for k in ('campaign', 'day')):
                 s = self.pending_snapshot
                 self.engine.bind(s['campaign'], s['tag'], int(s['day']), self.session)
@@ -81,7 +82,7 @@ class Runtime:
                     countries={m: self.nations[m] for m in members if m in self.nations},
                     allowed_equipment=list(self.profile.equipment) if self.ready and self.profile.writable else [],
                     stockpiles='unknown; rechecked by the game before direct delivery',
-                    unavailable=['economy', 'frontlines', 'stockpile quantities', 'ideology', 'relations'])
+                    unavailable=['economy', 'frontlines', 'stockpile quantities', 'ideology', 'relations not explicitly exported'])
 
     def execute(self, deal_id):
         if not self.ready or not self.snapshot or time.monotonic()-self.received_at > 1800:
@@ -92,5 +93,13 @@ class Runtime:
             raise Rejected('no_country')
         # The same-day engine guard is refreshed only at explicit execution, not by model output.
         command = compile_transfer(d | dict(day=self.engine.day), self.profile)
+        self.bridge.preflight()
         self.engine.submit(deal_id)
-        self.bridge.execute(command)
+        try:
+            self.bridge.execute(command)
+        except Exception:
+            pending = self.engine.deal(deal_id)
+            pending['status'] = 'uncertain'
+            with self.engine.db:
+                self.engine._save(pending)
+            raise

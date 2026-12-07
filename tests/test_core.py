@@ -35,6 +35,30 @@ class CoreTests(unittest.TestCase):
     def proposal(self):
         return self.e.propose(self.room, ACTION, 'BBB')
 
+    def test_receipt_timeout_is_uncertain_and_a_late_receipt_can_verify(self):
+        d = self.proposal()
+        self.e.assent(d['id'], 'AAA')
+        sent = self.e.submit(d['id'])
+        self.assertTrue(self.e.expire_receipts(sent['submitted_at'] + 16))
+        self.assertEqual(self.e.deal(d['id'])['status'], 'uncertain')
+        with self.assertRaises(Rejected):
+            self.e.submit(d['id'])
+        self.e.receipt(dict(id=d['id'], campaign=self.e.campaign, status='applied', db='200', da='100', rb='5', ra='105'))
+        self.assertEqual(self.e.deal(d['id'])['status'], 'verified')
+
+    def test_wrong_stock_delta_is_not_reported_as_success(self):
+        d = self.proposal()
+        self.e.assent(d['id'], 'AAA')
+        self.e.submit(d['id'])
+        self.e.receipt(dict(id=d['id'], campaign=self.e.campaign, status='applied', db='99', da='0', rb='5', ra='105'))
+        self.assertEqual(self.e.deal(d['id'])['status'], 'uncertain')
+
+    def test_invalid_reply_cannot_partially_commit_a_proposal(self):
+        reply = dict(message='Agree', proposal=ACTION, accept=['nonexistent'])
+        with self.assertRaises(Rejected):
+            self.e.apply_reply(self.room, 'BBB', reply, self.e.session)
+        self.assertEqual(self.e.deals(self.room), [])
+
     def test_requires_separate_player_assent_then_explicit_execution(self):
         d = self.proposal()
         with self.assertRaises(Rejected):

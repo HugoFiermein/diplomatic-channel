@@ -1,0 +1,12 @@
+{
+  "id": "vanilla-1.11",
+  "game_versions": ["1.11.12"],
+  "required_mods": [],
+  "capabilities": ["direct_delivery"],
+  "equipment": ["infantry_equipment", "support_equipment", "artillery_equipment"],
+  "available_fields": ["tag", "name", "leader", "stability", "war"],
+  "stock_query": "num_equipment@<archetype>",
+  "stock_trigger": "has_equipment",
+  "transfer_effect": "send_equipment",
+  "verified_in_game": false
+}

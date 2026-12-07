@@ -15,7 +15,8 @@ class Profile:
 
     @classmethod
     def vanilla(cls):
-        return cls('vanilla-1.11', ('infantry_equipment', 'support_equipment', 'artillery_equipment'))
+        data = json.loads((Path(__file__).resolve().parents[1] / 'profiles/vanilla-1.11.json').read_text(encoding='utf-8'))
+        return cls(data['id'], tuple(data['equipment']))
 
     @classmethod
     def unknown(cls, reason):
@@ -32,7 +33,7 @@ def detect_profile(userdir, version, requested='auto'):
         if not isinstance(mods, list):
             raise ValueError()
     except (OSError, ValueError, KeyError):
-        return Profile.unknown('bad_mods')
+        return Profile.unknown(Rejected('bad_mods'))
     foreign = [m for m in mods if m != 'mod/diplomatic_channel.mod']
     if foreign:
         return Profile.unknown(Rejected('foreign_mods', mods=', '.join(str(m) for m in foreign)))

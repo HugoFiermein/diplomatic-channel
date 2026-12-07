@@ -43,13 +43,20 @@ dc_init = {
 
 dc_export = {
     dc_init = yes
+    save_event_target_as = dc_player
     log = "DC_STATE|campaign=[?dc_id_a|0]-[?dc_id_b|0]|tag=[This.GetTag]|day=[?dc_day|0]|date=[GetDateText]"
     every_country = {
         limit = { exists = yes }
         set_temp_variable = { dc_stability = stability }
         set_temp_variable = { dc_war = 0 }
         if = { limit = { has_war = yes } set_temp_variable = { dc_war = 1 } }
-        log = "DC_NATION|tag=[This.GetTag]|name=[This.GetName]|leader=[This.GetLeader]|stability=[?dc_stability]|war=[?dc_war|0]"
+        set_temp_variable = { dc_waryou = 0 }
+        set_temp_variable = { dc_factionyou = 0 }
+        set_temp_variable = { dc_neighbor = 0 }
+        if = { limit = { has_war_with = event_target:dc_player } set_temp_variable = { dc_waryou = 1 } }
+        if = { limit = { is_in_faction_with = event_target:dc_player } set_temp_variable = { dc_factionyou = 1 } }
+        if = { limit = { is_neighbor_of = event_target:dc_player } set_temp_variable = { dc_neighbor = 1 } }
+        log = "DC_NATION|tag=[This.GetTag]|name=[This.GetName]|leader=[This.GetLeader]|stability=[?dc_stability]|war=[?dc_war|0]|war_with_player=[?dc_waryou|0]|faction_with_player=[?dc_factionyou|0]|neighbor=[?dc_neighbor|0]"
     }
     log = "DC_END|campaign=[?dc_id_a|0]-[?dc_id_b|0]|day=[?dc_day|0]"
 }

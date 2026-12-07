@@ -53,10 +53,20 @@ EN = {
     'foreign_mods': 'Unknown or conflicting mod set: {mods}', 'unsupported_version': 'Effects not verified for game version {version}',
     'readonly_profile': 'Selected profile does not allow game effects: {profile}',
     'key_windows': 'Secure key storage requires Windows.', 'key_failed': 'Windows could not protect or read the API key.',
+    'api_usage': 'Provider usage for the last request: {tokens} tokens (not a cost estimate).',
     'install': 'Install own mod / test playset', 'installed': 'Own mod and inactive test playset installed. Existing playsets unchanged.',
     'install_close': 'Close HOI4 and Paradox Launcher before installation.', 'install_conflict': 'An existing unowned file conflicts with installation.',
     'diagnostic': 'Diagnostics', 'error': 'Error', 'stock': 'Insufficient stock or parties are unavailable/at war.',
     'stale': 'Game rejected stale context or an already processed transaction.',
+    'game_path': 'Game installation', 'version': 'Game version: {version}', 'choose_install': 'Select HOI4 folder',
+    'uninstall': 'Uninstall own mod / test playset', 'uninstalled': 'Own mod removed. Settings and conversations were retained.',
+    'unsafe_input': 'Use an English keyboard layout and close the game console before confirming.',
+    'evidence': 'Receipt: donor {db} → {da}; recipient {rb} → {ra}', 'no_snapshot': 'No current snapshot. Reopen the channel in HOI4.',
+    'fixture': 'Offline test provider (test campaign only)', 'pause': 'Pause the game before confirming a direct delivery.',
+    'key_keep': 'Leave the key blank to retain the protected key already stored.', 'inbox_empty': 'No incoming letters.',
+    'refresh_game': 'Refresh campaign context (paused game, console closed)',
+    'already_running': 'Diplomatic Channel is already running.',
+    'install_failed': 'Installation failed. Nothing outside owned mod paths should be changed; see local diagnostics.',
 }
 
 RU = {
@@ -111,10 +121,20 @@ RU = {
     'foreign_mods': 'Неизвестный или конфликтующий набор модов: {mods}', 'unsupported_version': 'Игровые эффекты не проверены для версии {version}',
     'readonly_profile': 'Выбран профиль без разрешённых игровых эффектов: {profile}',
     'key_windows': 'Защищённое хранение ключа требует Windows.', 'key_failed': 'Windows не удалось защитить или прочитать API-ключ.',
+    'api_usage': 'Usage провайдера за последний запрос: {tokens} токенов (это не оценка стоимости).',
     'install': 'Установить свой мод / тестовый плейсет', 'installed': 'Свой мод и неактивный тестовый плейсет установлены. Существующие плейсеты не изменены.',
     'install_close': 'Перед установкой закройте HOI4 и Paradox Launcher.', 'install_conflict': 'Установке мешает существующий файл, не принадлежащий проекту.',
     'diagnostic': 'Диагностика', 'error': 'Ошибка', 'stock': 'Недостаточный запас, стороны недоступны или воюют между собой.',
     'stale': 'Игра отклонила устаревший контекст или уже обработанную транзакцию.',
+    'game_path': 'Каталог установки игры', 'version': 'Версия игры: {version}', 'choose_install': 'Выберите каталог HOI4',
+    'uninstall': 'Удалить свой мод / тестовый плейсет', 'uninstalled': 'Свой мод удалён. Настройки и переписка сохранены.',
+    'unsafe_input': 'Перед подтверждением включите английскую раскладку и закройте игровую консоль.',
+    'evidence': 'Квитанция: донор {db} → {da}; получатель {rb} → {ra}', 'no_snapshot': 'Нет актуального снимка. Откройте канал в HOI4 заново.',
+    'fixture': 'Автономный тестовый провайдер (только тестовая кампания)', 'pause': 'Перед подтверждением прямой поставки поставьте игру на паузу.',
+    'key_keep': 'Оставьте ключ пустым, чтобы сохранить ранее записанный защищённый ключ.', 'inbox_empty': 'Входящих писем нет.',
+    'refresh_game': 'Обновить контекст кампании (игра на паузе, консоль закрыта)',
+    'already_running': 'Diplomatic Channel уже запущен.',
+    'install_failed': 'Ошибка установки. Не должны меняться файлы за пределами своего мода; см. локальную диагностику.',
 }
 
 

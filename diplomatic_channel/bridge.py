@@ -41,6 +41,10 @@ class WindowsBridge:
             self.user.SetForegroundWindow.argtypes = [wintypes.HWND]
             self.user.SendInput.argtypes = [wintypes.UINT, ctypes.POINTER(Input), ctypes.c_int]
             self.user.SendInput.restype = wintypes.UINT
+            self.user.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+            self.user.GetWindowThreadProcessId.restype = wintypes.DWORD
+            self.user.GetKeyboardLayout.argtypes = [wintypes.DWORD]
+            self.user.GetKeyboardLayout.restype = ctypes.c_void_p
 
     def _key(self, scan, down=True):
         event = Input(type=1, ki=KeyboardInput(0, scan, 8 | (0 if down else 2), 0, 0))
@@ -51,7 +55,7 @@ class WindowsBridge:
         self._key(scan)
         self._key(scan, False)
 
-    def execute(self, script):
+    def preflight(self):
         if not self.user:
             raise Rejected('bridge_missing')
         hwnd = self.user.FindWindowW(None, 'Hearts of Iron IV')
@@ -61,9 +65,20 @@ class WindowsBridge:
         time.sleep(.15)
         if self.user.GetForegroundWindow() != hwnd:
             raise Rejected('bridge_missing')
+        self.user.GetKeyboardLayout.restype = ctypes.c_void_p
+        thread = self.user.GetWindowThreadProcessId(hwnd, None)
+        layout = self.user.GetKeyboardLayout(thread)
+        if not layout or layout & 0x3ff != 9:
+            raise Rejected('unsafe_input')
+        if self.path.exists() and not self.path.read_text(encoding='utf-8').startswith('# Diplomatic Channel:'):
+            raise Rejected('install_conflict')
+        return hwnd
+
+    def execute(self, script):
+        hwnd = self.preflight()
         # No BlockInput, privileges, clipboard, layout changes or global keyboard hooks.
         temp = self.path.with_suffix('.tmp')
-        temp.write_text(script, encoding='utf-8')
+        temp.write_text('# Diplomatic Channel: one-shot command\n' + script, encoding='utf-8')
         os.replace(temp, self.path)
         try:
             self._press(0x29)
