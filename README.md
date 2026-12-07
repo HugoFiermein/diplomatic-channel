@@ -11,7 +11,7 @@
 - Initial native Python/Tk panel supports `Авто / Русский / English`, immediate switching and local persistence. Chat messages are never translated by UI selection.
 - Detected local game reports **1.11.12 Barbarossa**. No compatibility claims for newer versions.
 - No game installation, existing playset, save or third-party mod has been modified.
-- API transport, live export, installation and end-to-end game flow are still being implemented. Do not install this first snapshot expecting working diplomacy.
+- API transport and Windows DPAPI key storage are implemented and fixture-tested; **no live provider request has been made**. Live export, installation and end-to-end game flow are still being implemented. Do not install this snapshot expecting working diplomacy.
 
 ## Языки / Languages
 
