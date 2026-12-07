@@ -11,7 +11,7 @@
 - Initial native Python/Tk panel supports `Авто / Русский / English`, immediate switching and local persistence. Chat messages are never translated by UI selection.
 - Detected local game reports **1.11.12 Barbarossa**. No compatibility claims for newer versions.
 - No game installation, existing playset, save or third-party mod has been modified.
-- API transport and Windows DPAPI key storage are implemented and fixture-tested; **no live provider request has been made**. Live export, installation and end-to-end game flow are still being implemented. Do not install this snapshot expecting working diplomacy.
+- API transport, DPAPI key storage, compact native export, log ingestion and generated delivery receipts are implemented and fixture-tested. **No live provider request or HOI4 engine validation has been completed.** Installation and full panel wiring are still being implemented; this snapshot is not a playable release.
 
 ## Языки / Languages
 
@@ -19,7 +19,7 @@
 
 Panel: language changes immediately without resetting settings or conversations. Auto follows HOI4 settings when detectable, otherwise English. Explicit selection is persisted locally. Existing messages retain their original language; negotiations may use any language.
 
-Native HOI4 screens follow **the game's language**, not the panel selector. Both native localizations will be supplied with the game adapter; they are not included in this initial snapshot.
+Native HOI4 screens follow **the game's language**, not the panel selector. Both native localizations (Russian and English) are supplied with the game adapter.
 
 ## Development
 

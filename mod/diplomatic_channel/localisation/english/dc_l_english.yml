@@ -1,0 +1,5 @@
+﻿l_english:
+ dc_category:0 "Diplomatic Channel"
+ dc_category_desc:0 "Open diplomatic talks in the companion panel. Production, armies and the standard AI remain unchanged. Single-player, non-Ironman only."
+ dc_open:0 "Open channel"
+ dc_open_desc:0 "Export the current campaign context and open the Diplomatic Channel companion. Start Diplomatic Channel before using this button. Native texts follow the game language; the companion has its own language selector."

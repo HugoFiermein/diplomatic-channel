@@ -1,0 +1,37 @@
+on_actions = {
+    on_startup = {
+        effect = {
+            every_country = {
+                limit = { is_ai = no }
+                dc_export = yes
+                log = "DC_LOAD|campaign=[?dc_id_a|0]-[?dc_id_b|0]|tag=[This.GetTag]|day=[?dc_day|0]"
+            }
+        }
+    }
+    on_daily = {
+        effect = {
+            every_country = {
+                limit = { is_ai = no }
+                dc_init = yes
+                add_to_variable = { dc_day = 1 }
+                dc_export = yes
+            }
+        }
+    }
+    on_declare_war = {
+        effect = {
+            if = {
+                limit = { is_ai = yes FROM = { is_ai = no has_country_flag = dc_initialized } }
+                FROM = {
+                    add_to_variable = { dc_event_seq = 1 }
+                    log = "DC_EVENT|campaign=[?dc_id_a|0]-[?dc_id_b|0]|day=[?dc_day|0]|seq=[?dc_event_seq|0]|sender=[ROOT.GetTag]|kind=war"
+                }
+            }
+            if = {
+                limit = { is_ai = no has_country_flag = dc_initialized FROM = { is_ai = yes } }
+                add_to_variable = { dc_event_seq = 1 }
+                log = "DC_EVENT|campaign=[?dc_id_a|0]-[?dc_id_b|0]|day=[?dc_day|0]|seq=[?dc_event_seq|0]|sender=[FROM.GetTag]|kind=war"
+            }
+        }
+    }
+}

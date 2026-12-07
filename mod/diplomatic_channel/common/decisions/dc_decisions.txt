@@ -1,0 +1,13 @@
+dc_category = {
+    dc_open = {
+        icon = generic_political_discourse
+        visible = { is_ai = no }
+        cost = 0
+        fire_only_once = no
+        complete_effect = {
+            dc_export = yes
+            log = "DC_OPEN|campaign=[?dc_id_a|0]-[?dc_id_b|0]|tag=[This.GetTag]|day=[?dc_day|0]"
+        }
+        ai_will_do = { factor = 0 }
+    }
+}

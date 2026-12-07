@@ -1,0 +1,55 @@
+# Log transport and compact export adapted from Voices of History (MIT).
+# Attribution and original license: THIRD_PARTY.md and third_party/.
+dc_init = {
+    if = {
+        limit = { NOT = { has_country_flag = dc_initialized } }
+        set_country_flag = dc_initialized
+        set_variable = { dc_day = 0 }
+        set_variable = { dc_id_a = 1 }
+        set_variable = { dc_id_b = 1 }
+        for_loop_effect = {
+            start = 0
+            end = 5
+            value = dc_digit
+            multiply_variable = { dc_id_a = 10 }
+            multiply_variable = { dc_id_b = 10 }
+            random_list = {
+                1 = { }
+                1 = { add_to_variable = { dc_id_a = 1 } }
+                1 = { add_to_variable = { dc_id_a = 2 } }
+                1 = { add_to_variable = { dc_id_a = 3 } }
+                1 = { add_to_variable = { dc_id_a = 4 } }
+                1 = { add_to_variable = { dc_id_a = 5 } }
+                1 = { add_to_variable = { dc_id_a = 6 } }
+                1 = { add_to_variable = { dc_id_a = 7 } }
+                1 = { add_to_variable = { dc_id_a = 8 } }
+                1 = { add_to_variable = { dc_id_a = 9 } }
+            }
+            random_list = {
+                1 = { }
+                1 = { add_to_variable = { dc_id_b = 1 } }
+                1 = { add_to_variable = { dc_id_b = 2 } }
+                1 = { add_to_variable = { dc_id_b = 3 } }
+                1 = { add_to_variable = { dc_id_b = 4 } }
+                1 = { add_to_variable = { dc_id_b = 5 } }
+                1 = { add_to_variable = { dc_id_b = 6 } }
+                1 = { add_to_variable = { dc_id_b = 7 } }
+                1 = { add_to_variable = { dc_id_b = 8 } }
+                1 = { add_to_variable = { dc_id_b = 9 } }
+            }
+        }
+    }
+}
+
+dc_export = {
+    dc_init = yes
+    log = "DC_STATE|campaign=[?dc_id_a|0]-[?dc_id_b|0]|tag=[This.GetTag]|day=[?dc_day|0]|date=[GetDateText]"
+    every_country = {
+        limit = { exists = yes }
+        set_temp_variable = { dc_stability = stability }
+        set_temp_variable = { dc_war = 0 }
+        if = { limit = { has_war = yes } set_temp_variable = { dc_war = 1 } }
+        log = "DC_NATION|tag=[This.GetTag]|name=[This.GetName]|leader=[This.GetLeader]|stability=[?dc_stability]|war=[?dc_war|0]"
+    }
+    log = "DC_END|campaign=[?dc_id_a|0]-[?dc_id_b|0]|day=[?dc_day|0]"
+}

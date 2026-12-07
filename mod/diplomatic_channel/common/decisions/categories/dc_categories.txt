@@ -1,0 +1,5 @@
+dc_category = {
+    icon = generic_political_discourse
+    allowed = { always = yes }
+    visible = { is_ai = no }
+}
