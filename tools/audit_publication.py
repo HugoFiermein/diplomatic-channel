@@ -7,6 +7,8 @@ import subprocess
 import sys
 
 
+PUBLIC_ROOT_FILES = {'.gitignore', 'README.md', 'LICENSE', 'THIRD_PARTY.md', 'config.example.json', 'Start Diplomatic Channel.cmd'}
+PUBLIC_DIRECTORIES = {'diplomatic_channel', 'tests', 'mod', 'profiles', 'tools', 'third_party'}
 BANNED = re.compile(
     r'(^|/)(\.env(?:\..*)?|settings\.json|config\.json|installation\.json|request-budget\.json|'
     r'[^/]*plan[^/]*\.md|logs|runtime|local|save games|plans|prompts|agent-private|reports|raw-reports|screenshots)(/|$)|'
@@ -37,6 +39,8 @@ def audit():
     failures = []
     current = set(git('ls-files', '-z').decode().split('\0')) - {''}
     for path in current:
+        if path not in PUBLIC_ROOT_FILES and path.split('/', 1)[0] not in PUBLIC_DIRECTORIES:
+            failures.append((path, 'outside public source allowlist'))
         if BANNED.search(path):
             failures.append((path, 'forbidden tracked file'))
     blobs = {}
