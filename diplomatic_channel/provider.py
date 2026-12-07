@@ -92,12 +92,18 @@ class Provider:
         key = self.key_loader()
         if not key or '\n' in key or '\r' in key:
             raise Rejected('api_config')
-        payload = dict(model=cfg['model'], stream=False, max_tokens=cfg['max_output_tokens'],
-                       messages=[dict(role='system', content=SYSTEM),
-                                 dict(role='user', content=json.dumps(context, ensure_ascii=False))])
-        body = json.dumps(payload, ensure_ascii=False).encode('utf-8')
-        if len(body) > 64000:
-            raise Rejected('bad_message')
+        context = dict(context)
+        context['history'] = list(context.get('history', []))
+        while True:
+            payload = dict(model=cfg['model'], stream=False, max_tokens=cfg['max_output_tokens'],
+                           messages=[dict(role='system', content=SYSTEM),
+                                     dict(role='user', content=json.dumps(context, ensure_ascii=False))])
+            body = json.dumps(payload, ensure_ascii=False).encode('utf-8')
+            if len(body) <= 64000:
+                break
+            if len(context['history']) <= 1:
+                raise Rejected('bad_message')
+            context['history'].pop(0)
         with self.lock:
             self._reserve()
         try:

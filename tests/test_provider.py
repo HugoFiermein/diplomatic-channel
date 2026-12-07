@@ -39,6 +39,14 @@ class ProviderTests(unittest.TestCase):
         self.assertNotIn('api_key', json.dumps(body))
         self.assertEqual(self.provider.usage['total_tokens'], 9)
 
+    def test_context_prunes_oldest_messages_without_mutating_history(self):
+        history = [dict(speaker='AAA', text='x' * 8000) for _ in range(20)]
+        context = dict(history=history, speaker='BBB', facts={})
+        self.provider.chat(context)
+        sent_context = json.loads(self.http.calls[0][1]['messages'][1]['content'])
+        self.assertLess(len(sent_context['history']), 20)
+        self.assertEqual(len(history), 20)
+
     def test_rejects_truncated_model_output_no_retry(self):
         self.http.result['choices'][0]['finish_reason'] = 'length'
         with self.assertRaises(Rejected):
