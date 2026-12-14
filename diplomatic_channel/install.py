@@ -75,9 +75,6 @@ def install(userdir, local, check_processes=True):
         shutil.copytree(SOURCE, target, dirs_exist_ok=True)
         for name in ('LICENSE', 'THIRD_PARTY.md'):
             shutil.copy2(SOURCE.parents[1] / name, target / name)
-        (target / 'third_party').mkdir(exist_ok=True)
-        shutil.copy2(SOURCE.parents[1] / 'third_party/Voices-of-History-LICENSE.txt',
-                     target / 'third_party/Voices-of-History-LICENSE.txt')
         (target / '.dc-owned').write_text(OWNER)
         descriptor.write_text((SOURCE / 'descriptor.mod').read_text(encoding='utf-8') +
                               '\npath="' + target.as_posix() + '"\n', encoding='utf-8')

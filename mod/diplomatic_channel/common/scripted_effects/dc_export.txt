@@ -1,5 +1,4 @@
-# Log transport and compact export adapted from Voices of History (MIT).
-# Attribution and original license: THIRD_PARTY.md and third_party/.
+# Compact game.log state export (independent implementation; see THIRD_PARTY.md).
 dc_init = {
     if = {
         limit = { NOT = { has_country_flag = dc_initialized } }

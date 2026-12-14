@@ -99,4 +99,4 @@ Tests use fictional tags and fixture responses, not real credentials, saves or p
 
 ## License and attribution
 
-MIT. Narrowly adapted interoperability patterns from [Voices of History](https://github.com/tierrewwalessio-crypto/voices-of-history), source revision `3226478a81edfc376d63502fa9708c48d309b447`. See [THIRD_PARTY.md](THIRD_PARTY.md) and the preserved upstream license. The upstream mod is **not bundled**. No Paradox game files, assets, binaries, saves or foreign mod content are distributed. Unofficial project, not affiliated with Paradox Interactive.
+MIT. Independent implementation; some design ideas are acknowledged from [Voices of History](https://github.com/tierrewwalessio-crypto/voices-of-history), but no upstream code is used. See [THIRD_PARTY.md](THIRD_PARTY.md). The upstream mod is **not bundled**. No Paradox game files, assets, binaries, saves or foreign mod content are distributed. Unofficial project, not affiliated with Paradox Interactive.

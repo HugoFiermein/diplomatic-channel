@@ -8,7 +8,7 @@ import sys
 
 
 PUBLIC_ROOT_FILES = {'.gitignore', 'README.md', 'LICENSE', 'THIRD_PARTY.md', 'config.example.json', 'Start Diplomatic Channel.cmd'}
-PUBLIC_DIRECTORIES = {'diplomatic_channel', 'tests', 'mod', 'profiles', 'tools', 'third_party'}
+PUBLIC_DIRECTORIES = {'diplomatic_channel', 'tests', 'mod', 'profiles', 'tools'}
 BANNED = re.compile(
     r'(^|/)(\.env(?:\..*)?|settings\.json|config\.json|installation\.json|request-budget\.json|'
     r'[^/]*plan[^/]*\.md|logs|runtime|local|save games|plans|prompts|agent-private|reports|raw-reports|screenshots)(/|$)|'
