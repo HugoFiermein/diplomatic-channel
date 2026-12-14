@@ -3,8 +3,9 @@ import re
 import time
 import uuid
 
-from .adapter import compile_transfer, detect_profile, parse_line
-from .core import Rejected
+from .adapter import detect_profile, parse_line
+from .gameplay import compile_action
+from .core import Rejected, parties
 
 
 class Runtime:
@@ -89,10 +90,10 @@ class Runtime:
             raise Rejected('bridge_unverified')
         self.profile = detect_profile(self.userdir, self.version, self.settings.values['profile'])
         d = self.engine.deal(deal_id)
-        if any(c not in self.nations for c in (d['donor'], d['recipient'])):
+        if any(c not in self.nations for c in parties(d)):
             raise Rejected('no_country')
         # The same-day engine guard is refreshed only at explicit execution, not by model output.
-        command = compile_transfer(d | dict(day=self.engine.day), self.profile)
+        command = compile_action(d | dict(day=self.engine.day), self.profile)
         self.bridge.preflight()
         self.engine.submit(deal_id)
         try:

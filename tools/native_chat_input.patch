@@ -1,0 +1,19 @@
+--- a/src/dc_probe.cpp
++++ b/src/dc_probe.cpp
+@@ -540,6 +540,7 @@
+         return true;
+     } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+ }
++#include "native_chat_input.h"
+ // Copies up to cap UTF-32 code points; returns the count, or -1 if the box can't be read.
+ static long long RawBoxText(void* box, uint32_t* out, size_t cap) {
+     __try {
+@@ -3230,7 +3231,7 @@
+     g_locReady = true;
+     g_logScanned = true;
+     void* present = PresentAddress();
+-    bool created = present &&
++    bool created = present && dc_chat_input::Prepare() &&
+         MH_CreateHook((void*)g_ebInsert, &hk_ebInsert, (void**)&o_ebInsert) == MH_OK &&
+         MH_CreateHook((void*)g_ebDtor, &hk_ebDtor, (void**)&o_ebDtor) == MH_OK &&
+         MH_CreateHook((void*)g_tbSetText, &hk_tbSetText, (void**)&o_tbSetText) == MH_OK &&

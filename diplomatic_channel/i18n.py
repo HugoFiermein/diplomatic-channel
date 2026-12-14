@@ -11,15 +11,22 @@ EN = {
     'rpm': 'Requests per minute', 'rpd': 'Requests per day', 'timeout': 'Request timeout (seconds)',
     'max_tokens': 'Maximum output tokens', 'country': 'Country', 'open': 'Open dialogue',
     'invite': 'Invite country', 'address': 'Address this country', 'send': 'Send', 'inbox': 'Inbox',
-    'reply': 'Reply', 'accept': 'Accept my obligations', 'execute': 'Confirm direct delivery',
+    'reply': 'Reply', 'accept': 'Accept my obligations', 'execute': 'Confirm action',
     'refresh': 'Refresh', 'rooms': 'Conversations', 'deals': 'Deal cards', 'no_deals': 'No proposed deals.',
     'delivery': 'Direct delivery: {donor} → {recipient}; {equipment} × {quantity}',
+    'action_create_faction': 'Create faction DC-{actor}-{partner}: {actor} (leader), {partner} (member)',
+    'action_join_faction': '{actor} joins the faction led by {partner}',
+    'action_declare_war': '{actor} declares war on {target}; war goal: {war_goal}',
+    'action_transfer_states': 'Transfer ownership and control: {donor} → {recipient}; states: {states}',
+    'action_non_aggression': 'Non-aggression pact: {actor} ↔ {partner}',
+    'action_transfer_ships': 'Transfer existing ships: {donor} → {recipient}; {ship_type} × {quantity}. Game selects hulls including refitting ships; not convoy delivery.',
+    'action_select_focus': 'Focus request for {actor}: {focus} (unavailable)',
     'accepted': 'Agreed: {countries}', 'status': 'Status: {status}', 'proposed': 'Awaiting agreement',
-    'submitted': 'Sent to game; awaiting receipt', 'verified': 'Stock changes verified by game receipt',
+    'submitted': 'Sent to game; awaiting receipt', 'verified': 'Action verified by game measurements',
     'uncertain': 'Uncertain outcome — will NOT retry', 'expired': 'Expired after loading / context change',
     'rejected': 'Rejected by game; no automatic retry', 'confirm_title': 'Execute deal?',
     'confirm_body': '{delivery}\nThe game must be paused, with the console closed.\nExecute once?',
-    'api_busy': 'Waiting for API. The game continues; no deal is executed automatically.',
+    'api_busy': 'Waiting for response…',
     'saved': 'Settings saved locally.', 'api_error': 'API unavailable or invalid response. No effects applied; retry manually.',
     'rate_limit': 'Request budget reached. No automatic retry.', 'api_config': 'Configure HTTPS endpoint, model and key first.',
     'bad_settings': 'Invalid setting. Use positive integer limits and a valid endpoint.',
@@ -34,7 +41,7 @@ EN = {
     'letter_prompt': 'Send a brief diplomatic initiative in response to this observed event: {kind}. No deal or acceptance.',
     'share_hint': 'A new conference does not copy private messages. Share information by typing it explicitly.',
     'not_supported': 'Not supported in this build.', 'unknown_profile': 'Unknown or conflicting playset',
-    'invalid_id': 'Invalid identifier.', 'action_only': 'Only a structured direct delivery is permitted.',
+    'invalid_id': 'Invalid identifier.', 'action_only': 'Only supported structured actions are permitted.',
     'same_parties': 'Donor and recipient must differ.', 'bad_quantity': 'Quantity must be an integer from 1 to 100000.',
     'no_campaign_id': 'No reliable campaign identifier.', 'open_current': 'Open the channel in the current campaign.',
     'wrong_room': 'Room does not belong to the current campaign.', 'other_country': 'Select another country.',
@@ -67,6 +74,18 @@ EN = {
     'refresh_game': 'Refresh campaign context (paused game, console closed)',
     'already_running': 'Diplomatic Channel is already running.',
     'install_failed': 'Installation failed. Nothing outside owned mod paths should be changed; see local diagnostics.',
+    'probe_title_offline': 'Diplomatic Channel',
+    'probe_title_live': 'Diplomatic Channel',
+    'probe_hint_offline': 'Offline',
+    'probe_hint_live': 'API',
+    'probe_category': 'Diplomatic Channel',
+    'probe_category_desc': 'Diplomatic correspondence.',
+    'probe_open_desc': 'Diplomatic correspondence.',
+    'confirm': 'Confirm', 'close': 'Close', 'recipient': 'Recipient',
+    'conversation': 'Conversation', 'message': 'Message', 'offer': 'Offer',
+    'no_offer': 'No offer.', 'status_label': 'Status', 'enter_hint': 'Enter — send',
+    'enter_unavailable': 'Use Send. Enter is not available yet.',
+    'target_hint': 'Choose a country by flag. Hover over its name to see the full name.',
 }
 
 RU = {
@@ -79,15 +98,22 @@ RU = {
     'rpm': 'Запросов в минуту', 'rpd': 'Запросов в сутки', 'timeout': 'Тайм-аут запроса (секунды)',
     'max_tokens': 'Максимум выходных токенов', 'country': 'Страна', 'open': 'Открыть диалог',
     'invite': 'Пригласить страну', 'address': 'Обратиться к стране', 'send': 'Отправить', 'inbox': 'Входящие',
-    'reply': 'Ответить', 'accept': 'Согласиться со своими обязательствами', 'execute': 'Подтвердить прямую поставку',
+    'reply': 'Ответить', 'accept': 'Согласиться со своими обязательствами', 'execute': 'Подтвердить действие',
     'refresh': 'Обновить', 'rooms': 'Переписка', 'deals': 'Карточки сделок', 'no_deals': 'Предложенных сделок нет.',
     'delivery': 'Прямая поставка: {donor} → {recipient}; {equipment} × {quantity}',
+    'action_create_faction': 'Создать альянс DC-{actor}-{partner}: {actor} — лидер, {partner} — участник',
+    'action_join_faction': '{actor} вступает в альянс под руководством {partner}',
+    'action_declare_war': '{actor} объявляет войну {target}; цель войны: {war_goal}',
+    'action_transfer_states': 'Передать владение и контроль: {donor} → {recipient}; регионы: {states}',
+    'action_non_aggression': 'Пакт о ненападении: {actor} ↔ {partner}',
+    'action_transfer_ships': 'Передать существующие корабли: {donor} → {recipient}; {ship_type} × {quantity}. Корпуса выбирает игра, включая переоборудуемые; это не конвойная доставка.',
+    'action_select_focus': 'Запрос фокуса для {actor}: {focus} (недоступно)',
     'accepted': 'Согласились: {countries}', 'status': 'Статус: {status}', 'proposed': 'Ожидает согласия сторон',
-    'submitted': 'Отправлена в игру; ожидается квитанция', 'verified': 'Изменения запасов проверены игровой квитанцией',
+    'submitted': 'Отправлена в игру; ожидается квитанция', 'verified': 'Действие проверено игровыми замерами',
     'uncertain': 'Результат неопределён — повтор НЕ выполняется', 'expired': 'Истекла после загрузки / смены контекста',
     'rejected': 'Отказ игры; автоматического повтора нет', 'confirm_title': 'Применить сделку?',
     'confirm_body': '{delivery}\nИгра должна быть на паузе, консоль закрыта.\nВыполнить один раз?',
-    'api_busy': 'Ожидание API. Игра продолжается; сделки автоматически не исполняются.',
+    'api_busy': 'Ожидание ответа…',
     'saved': 'Настройки сохранены локально.', 'api_error': 'API недоступен или вернул неверный ответ. Эффектов нет; повторите вручную.',
     'rate_limit': 'Лимит запросов исчерпан. Автоматического повтора нет.', 'api_config': 'Сначала настройте HTTPS endpoint, модель и ключ.',
     'bad_settings': 'Неверная настройка. Нужны положительные целые лимиты и допустимый endpoint.',
@@ -102,7 +128,7 @@ RU = {
     'letter_prompt': 'Напиши краткое инициативное дипломатическое письмо по наблюдаемому событию: {kind}. Без сделки и согласий.',
     'share_hint': 'Новая конференция не копирует личные сообщения. Делитесь сведениями явно, текстом.',
     'not_supported': 'Не поддерживается в этой сборке.', 'unknown_profile': 'Неизвестный или конфликтующий плейсет',
-    'invalid_id': 'Недопустимый идентификатор.', 'action_only': 'Разрешена только структурированная прямая поставка.',
+    'invalid_id': 'Недопустимый идентификатор.', 'action_only': 'Допустимы только поддержанные структурированные действия.',
     'same_parties': 'Донор и получатель должны различаться.', 'bad_quantity': 'Количество должно быть целым числом от 1 до 100000.',
     'no_campaign_id': 'Нет надёжного идентификатора кампании.', 'open_current': 'Откройте дипломатический канал в текущей кампании.',
     'wrong_room': 'Комната не принадлежит текущей кампании.', 'other_country': 'Выберите другую страну.',
@@ -135,6 +161,18 @@ RU = {
     'refresh_game': 'Обновить контекст кампании (игра на паузе, консоль закрыта)',
     'already_running': 'Diplomatic Channel уже запущен.',
     'install_failed': 'Ошибка установки. Не должны меняться файлы за пределами своего мода; см. локальную диагностику.',
+    'probe_title_offline': 'Дипломатический канал',
+    'probe_title_live': 'Дипломатический канал',
+    'probe_hint_offline': 'Офлайн',
+    'probe_hint_live': 'API',
+    'probe_category': 'Дипломатический канал',
+    'probe_category_desc': 'Дипломатическая переписка.',
+    'probe_open_desc': 'Дипломатическая переписка.',
+    'confirm': 'Подтвердить', 'close': 'Закрыть', 'recipient': 'Собеседник',
+    'conversation': 'Переписка', 'message': 'Сообщение', 'offer': 'Предложение',
+    'no_offer': 'Предложений нет.', 'status_label': 'Статус', 'enter_hint': 'Enter — отправить',
+    'enter_unavailable': 'Используйте «Отправить». Enter пока недоступен.',
+    'target_hint': 'Выберите страну по флагу. Полное название — в подсказке при наведении на имя.',
 }
 
 
@@ -153,6 +191,13 @@ def game_language(userdir):
 class Language:
     def __init__(self, selected='auto', detected='en'):
         self.selected, self.detected = selected, detected
+
+    def action(self, value):
+        values = dict(value)
+        if 'states' in values:
+            values['states'] = ', '.join(map(str, values['states']))
+        key = 'delivery' if value['kind'] == 'direct_delivery' else 'action_' + value['kind']
+        return self.text(key, **values)
 
     def text(self, key, **values):
         lang = self.detected if self.selected == 'auto' else self.selected

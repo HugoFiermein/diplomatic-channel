@@ -12,6 +12,9 @@ class Profile:
     id: str
     equipment: tuple
     reason: str = ''
+    actions: tuple = ('direct_delivery',)
+    states: tuple = ()
+    countries: tuple = ()
 
     @classmethod
     def vanilla(cls):
@@ -19,12 +22,32 @@ class Profile:
         return cls(data['id'], tuple(data['equipment']))
 
     @classmethod
+    def native_probe(cls, userdir, version):
+        if version != '1.20.1':
+            return cls.unknown(Rejected('unsupported_version', version=version))
+        try:
+            mods = json.loads((Path(userdir) / 'dlc_load.json').read_text(encoding='utf-8-sig'))['enabled_mods']
+        except (OSError, ValueError, KeyError):
+            return cls.unknown(Rejected('bad_mods'))
+        if mods != ['mod/dc_native_probe.mod']:
+            return cls.unknown(Rejected('unknown_profile'))
+        from .discovery import discover_install
+        from .gameplay import SUPPORTED_ACTIONS, native_catalog
+        game, installed_version = discover_install()
+        compatible = installed_version == '1.20.1' or installed_version.startswith('1.20.1.')
+        if not compatible or game is None:
+            return cls.unknown(Rejected('unsupported_version', version=installed_version))
+        states, countries = native_catalog(game)
+        actions = tuple(k for k in SUPPORTED_ACTIONS if k != 'transfer_states' or states)
+        return cls('native-probe-1.20.1', (), actions=actions, states=states, countries=countries)
+
+    @classmethod
     def unknown(cls, reason):
-        return cls('unknown', (), reason)
+        return cls('unknown', (), reason, actions=())
 
     @property
     def writable(self):
-        return self.id == 'vanilla-1.11' and not self.reason
+        return self.id in ('vanilla-1.11', 'native-probe-1.20.1') and not self.reason
 
 
 def detect_profile(userdir, version, requested='auto'):
@@ -61,8 +84,8 @@ def parse_line(line):
 
 def compile_transfer(deal, profile):
     a = action({k: deal[k] for k in ('kind', 'donor', 'recipient', 'equipment', 'quantity')})
-    if not profile.writable:
-        raise Rejected('effects_disabled', reason=profile.reason)
+    if not profile.writable or 'direct_delivery' not in profile.actions:
+        raise Rejected('effects_disabled', reason=profile.reason or 'instant delivery disabled')
     if a['equipment'] not in profile.equipment:
         raise Rejected('unknown_equipment')
     if not re.fullmatch(r'[a-f0-9]{32}', deal['id']):

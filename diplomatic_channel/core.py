@@ -19,17 +19,69 @@ def identifier(value):
     return value
 
 
+ACTION_FIELDS = {
+    'direct_delivery': ('donor', 'recipient', 'equipment', 'quantity'),
+    'transfer_ships': ('donor', 'recipient', 'ship_type', 'quantity'),
+    'create_faction': ('actor', 'partner'),
+    'join_faction': ('actor', 'partner'),
+    'declare_war': ('actor', 'partner', 'target', 'war_goal'),
+    'transfer_states': ('donor', 'recipient', 'states'),
+    'select_focus': ('actor', 'partner', 'focus'),
+    'non_aggression': ('actor', 'partner'),
+}
+
+
+def parties(value):
+    if value['kind'] in ('direct_delivery', 'transfer_states', 'transfer_ships'):
+        return (value['donor'], value['recipient'])
+    return (value['actor'], value['partner'])
+
+
+def signers(value):
+    return (value['actor'],) if value['kind'] == 'declare_war' else parties(value)
+
+
 def action(value):
-    keys = {'kind', 'donor', 'recipient', 'equipment', 'quantity'}
-    if not isinstance(value, dict) or set(value) != keys or value['kind'] != 'direct_delivery':
+    if not isinstance(value, dict) or not isinstance(value.get('kind'), str):
         raise Rejected('action_only')
-    for key in ('donor', 'recipient', 'equipment'):
-        identifier(value[key])
-    if value['donor'] == value['recipient']:
+    fields = ACTION_FIELDS.get(value['kind'])
+    if fields is None or set(value) != {'kind', *fields}:
+        raise Rejected('action_only')
+    for key in fields:
+        if key not in ('quantity', 'states'):
+            identifier(value[key])
+    if parties(value)[0] == parties(value)[1]:
         raise Rejected('same_parties')
-    if type(value['quantity']) is not int or not 1 <= value['quantity'] <= 100000:
+    if 'quantity' in fields and (type(value['quantity']) is not int or not 1 <= value['quantity'] <= 100000):
         raise Rejected('bad_quantity')
-    return dict(value)
+    if value['kind'] == 'transfer_ships' and value['quantity'] > 100:
+        raise Rejected('bad_quantity')
+    if 'states' in fields:
+        states = value['states']
+        if (not isinstance(states, list) or not 1 <= len(states) <= 16 or
+                any(type(s) is not int or not 1 <= s <= 100000 for s in states) or len(set(states)) != len(states)):
+            raise Rejected('invalid_id')
+    if value['kind'] == 'declare_war' and value['actor'] == value['target']:
+        raise Rejected('same_parties')
+    return json.loads(json.dumps(value))
+
+
+def validate_available(value, facts):
+    a = action(value)
+    if a['kind'] not in facts.get('allowed_actions', ['direct_delivery']):
+        raise Rejected('not_supported')
+    if 'equipment' in a and 'allowed_equipment' in facts and a['equipment'] not in facts['allowed_equipment']:
+        raise Rejected('unknown_equipment')
+    if 'ship_type' in a and a['ship_type'] not in facts.get('allowed_ship_types', []):
+        raise Rejected('unknown_equipment')
+    if 'states' in a and any(s not in facts.get('allowed_states', []) for s in a['states']):
+        raise Rejected('invalid_id')
+    if a['kind'] == 'declare_war':
+        if a['war_goal'] not in facts.get('allowed_war_goals', []):
+            raise Rejected('not_supported')
+        if a['target'] not in (*parties(a), *facts.get('allowed_targets', [])):
+            raise Rejected('no_country')
+    return a
 
 
 class Engine:
@@ -54,6 +106,7 @@ class Engine:
         self.initiative = True
         self.max_letters = 3
         self.cooldown = 14
+        self.turn_facts = {}
 
     def close(self):
         self.db.close()
@@ -64,6 +117,7 @@ class Engine:
         identifier(player)
         changed = (campaign, player, session) != (self.campaign, self.player, self.session) or day < self.day
         if changed:
+            self.turn_facts.clear()
             with self.db:
                 for row in self.db.execute('SELECT id,body FROM deals'):
                     d = json.loads(row['body'])
@@ -135,7 +189,7 @@ class Engine:
         r = self._room(room)
         if speaker not in r['members'] or speaker == self.player:
             raise Rejected('no_country')
-        visible_deals = [{k: d[k] for k in ('id', 'kind', 'donor', 'recipient', 'equipment', 'quantity', 'status', 'accepted')}
+        visible_deals = [{k: d[k] for k in ('kind', *ACTION_FIELDS[d['kind']], 'id', 'status', 'accepted')}
                          for d in self.deals(room) if d['status'] == 'proposed']
         return dict(speaker=speaker, player=self.player, members=r['members'], history=self.history(room),
                     deals=visible_deals)
@@ -143,14 +197,14 @@ class Engine:
     def propose(self, room, value, speaker):
         a = action(value)
         r = self._room(room)
-        parties = [a['donor'], a['recipient']]
-        if not all(p in r['members'] for p in parties) or speaker not in parties:
+        countries = parties(a)
+        if not all(p in r['members'] for p in countries) or speaker not in countries:
             raise Rejected('proposal_parties')
         for d in self.deals(room):
-            if d['status'] == 'proposed' and all(d[k] == a[k] for k in a):
+            if d['status'] == 'proposed' and d['kind'] == a['kind'] and all(d[k] == a[k] for k in a):
                 return d
         d = a | dict(id=uuid.uuid4().hex, campaign=self.campaign, room=room, player=self.player,
-                     day=self.day, session=self.session, status='proposed', accepted=[speaker], result=None)
+                     day=self.day, session=self.session, status='proposed', accepted=[speaker] if speaker in signers(a) else [], result=None)
         with self.db:
             self.db.execute('INSERT INTO deals VALUES(?,?,?,?)', (d['id'], self.campaign, room, json.dumps(d)))
         return d
@@ -172,7 +226,7 @@ class Engine:
         d = self.deal(deal_id)
         if d['status'] != 'proposed' or d['session'] != self.session or self.day - d['day'] > 3:
             raise Rejected('stale_deal')
-        if country not in (d['donor'], d['recipient']):
+        if country not in signers(d):
             raise Rejected('own_obligation')
         if country not in d['accepted']:
             d['accepted'].append(country)
@@ -189,7 +243,7 @@ class Engine:
         d = self.deal(deal_id)
         if d['status'] != 'proposed' or d['session'] != self.session or self.day - d['day'] > 3:
             raise Rejected('replay')
-        if set(d['accepted']) != {d['donor'], d['recipient']}:
+        if set(d['accepted']) != set(signers(d)):
             raise Rejected('need_assent')
         # Commit before touching the game: crashes must never cause automatic retry.
         d['status'] = 'submitted'
@@ -197,6 +251,13 @@ class Engine:
         with self.db:
             self._save(d)
         return d
+
+    def mark_uncertain(self, deal_id):
+        d = self.deal(deal_id)
+        if d['status'] == 'submitted':
+            d['status'] = 'uncertain'
+            with self.db:
+                self._save(d)
 
     def expire_receipts(self, now=None):
         now = time.time() if now is None else now
@@ -216,14 +277,24 @@ class Engine:
             return
         if fields.get('campaign') != self.campaign:
             raise Rejected('wrong_receipt')
+        if 'kind' in fields and fields['kind'] != d['kind']:
+            self.mark_uncertain(d['id'])
+            return
         d['result'] = fields
-        if fields.get('status') == 'applied':
+        if fields.get('status') == 'applied' and d['kind'] not in ('direct_delivery', 'transfer_ships'):
+            d['status'] = ('verified' if fields.get('kind') == d['kind'] and
+                           fields.get('before') == '0' and fields.get('after') == '1' else 'uncertain')
+        elif fields.get('status') == 'applied':
             try:
                 before_d, after_d, before_r, after_r = [float(fields[k]) for k in ('db', 'da', 'rb', 'ra')]
             except (ValueError, KeyError):
                 raise Rejected('bad_receipt') from None
             qty = d['quantity']
-            d['status'] = 'verified' if abs(before_d-after_d-qty) < .1 and abs(after_r-before_r-qty) < .1 else 'uncertain'
+            valid_counts = d['kind'] == 'direct_delivery' or (
+                fields.get('kind') == 'transfer_ships' and
+                all(n >= 0 and n.is_integer() for n in (before_d, after_d, before_r, after_r)))
+            d['status'] = ('verified' if valid_counts and abs(before_d-after_d-qty) < .1 and
+                           abs(after_r-before_r-qty) < .1 else 'uncertain')
         else:
             d['status'] = 'rejected' if fields.get('status') in ('stock', 'stale', 'invalid') else 'uncertain'
         with self.db:
@@ -260,7 +331,8 @@ class Engine:
         request = self.context(room, speaker)
         self.message(room, self.player, text)
         request['history'] = self.history(room)
-        request['facts'] = facts
+        request['facts'] = json.loads(json.dumps(facts))
+        self.turn_facts[(room, speaker)] = (self.session, json.loads(json.dumps(request['facts'])))
         return request
 
     def apply_reply(self, room, speaker, reply, session):
@@ -273,10 +345,11 @@ class Engine:
         if not isinstance(reply['accept'], list) or len(reply['accept']) > 8:
             raise Rejected('bad_accept')
         if reply['proposal'] is not None:
-            proposed = action(reply['proposal'])
+            pending = self.turn_facts.get((room, speaker))
+            facts = pending[1] if pending and pending[0] == session else {}
+            proposed = validate_available(reply['proposal'], facts)
             members = self._room(room)['members']
-            if speaker not in (proposed['donor'], proposed['recipient']) or not all(
-                    c in members for c in (proposed['donor'], proposed['recipient'])):
+            if speaker not in parties(proposed) or not all(c in members for c in parties(proposed)):
                 raise Rejected('proposal_parties')
         for deal_id in reply['accept']:
             if not isinstance(deal_id, str):
@@ -284,7 +357,7 @@ class Engine:
             d = self.deal(deal_id)
             if d['room'] != room:
                 raise Rejected('cross_room')
-            if speaker not in (d['donor'], d['recipient']) or speaker == self.player:
+            if speaker not in signers(d) or speaker == self.player:
                 raise Rejected('self_assent')
             if d['status'] != 'proposed' or d['session'] != self.session or self.day-d['day'] > 3:
                 raise Rejected('stale_deal')

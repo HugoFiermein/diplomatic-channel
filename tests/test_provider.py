@@ -23,7 +23,7 @@ class ProviderTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.settings = Settings(self.temp.name)
-        self.settings.values['model'] = 'fixture-model'
+        self.settings.values.update(model='fixture-model', base_url='https://example.com/v1')
         self.http = FakeHTTP({'choices': [{'finish_reason': 'stop', 'message': {'content': json.dumps({'message': 'Здравствуйте', 'proposal': None, 'accept': []}, ensure_ascii=False)}}], 'usage': {'total_tokens': 9}})
         self.provider = Provider(self.settings, lambda: 'fixture-not-a-real-credential', self.http)
 
@@ -52,6 +52,20 @@ class ProviderTests(unittest.TestCase):
         with self.assertRaises(Rejected):
             self.provider.chat({})
         self.assertEqual(len(self.http.calls), 1)
+
+    def test_malformed_response_envelopes_are_rejected_without_retry(self):
+        self.settings.values['requests_per_minute'] = 100
+        for response in (None, [], {}, {'choices': None}, {'choices': []},
+                         {'choices': [None]}, {'choices': ['bad']},
+                         {'choices': [{'finish_reason': 'stop', 'message': None}]},
+                         {'choices': [{'finish_reason': 'stop', 'message': []}]}):
+            with self.subTest(response=response):
+                self.http.result = response
+                before = len(self.http.calls)
+                with self.assertRaises(Rejected) as caught:
+                    self.provider.chat({})
+                self.assertEqual(caught.exception.key, 'api_error')
+                self.assertEqual(len(self.http.calls), before + 1)
 
     def test_rate_budget_persists_after_restart(self):
         self.settings.values['requests_per_day'] = 1

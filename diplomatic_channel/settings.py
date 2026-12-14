@@ -3,7 +3,7 @@ import json
 import os
 from pathlib import Path
 
-DEFAULTS = dict(base_url='https://claude-n-codex.com:8443/v1', model='', ui_language='auto', profile='auto',
+DEFAULTS = dict(base_url='', model='', api_format='openai', favorability=50, ui_language='auto', profile='auto',
                 requests_per_minute=6, requests_per_day=120, max_output_tokens=1200,
                 timeout_seconds=45, initiative=True, track_usage=True, offline_test=False)
 

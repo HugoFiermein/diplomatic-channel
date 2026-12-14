@@ -173,7 +173,7 @@ class App(Panel):
             self.history_box.see('end')
             for d in self.engine.deals(self.room):
                 self.deal_ids.append(d['id'])
-                text = self.lang.text('delivery', **{k: d[k] for k in ('donor', 'recipient', 'equipment', 'quantity')})
+                text = self.lang.action(d)
                 text += ' | ' + self.lang.text(d['status']) + ' | ' + self.lang.text('accepted', countries=', '.join(d['accepted']))
                 if d.get('result') and d['result'].get('status') in ('stock', 'stale'):
                     text += ' | ' + self.lang.text(d['result']['status'])
@@ -212,7 +212,7 @@ class App(Panel):
         def run():
             deal_id = self.selected_deal()
             deal = self.engine.deal(deal_id)
-            delivery = self.lang.text('delivery', **{k: deal[k] for k in ('donor', 'recipient', 'equipment', 'quantity')})
+            delivery = self.lang.action(deal)
             if messagebox.askyesno(self.lang.text('confirm_title'), self.lang.text('confirm_body', delivery=delivery), parent=self.root):
                 self.runtime.execute(deal_id)
                 self.notice('bridge_sent')

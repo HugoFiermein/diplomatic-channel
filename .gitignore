@@ -39,3 +39,23 @@ screenshots/
 *.trace
 installation.json
 request-budget.json
+# Private agent/working notes (not published)
+.opencode/
+opencode.json
+AGENTS.md
+CLAUDE.md
+tasks/
+hoi4-mcp/
+console_history.txt
+DECISIONS.md
+FAILED_APPROACHES.md
+GPT_AUDIT.md
+NEXT_STEPS.md
+PROJECT_STATE.md
+RESEARCH.md
+TODO.md
+# Research notes with machine-specific paths
+tools/native-chat-input.md
+tools/native-enter.md
+tools/native-secret-field.md
+tools/native-slider.md
