@@ -1,4 +1,4 @@
-"""Bounded Anthropic/OpenAI exchange, inspired by Voices of History (MIT)."""
+"""Bounded Anthropic/OpenAI exchange."""
 import json
 import math
 import threading
